@@ -97,6 +97,15 @@ h2{font:600 13px/1 "IBM Plex Mono",monospace; text-transform:uppercase; letter-s
   user-select:none; white-space:nowrap}
 .wybor label:has(input:not(:checked)){color:var(--cichy); background:none; border-style:dashed}
 .wybor input{accent-color:var(--furia); margin:0}
+/* zwijane objaśnienia — domyślnie zamknięte */
+.zwin > summary{cursor:pointer; list-style:none; font-size:14px; color:var(--cichy); user-select:none}
+.zwin > summary::-webkit-details-marker{display:none}
+.zwin > summary::before{content:"▸ "; color:var(--furia)}
+.zwin[open] > summary::before{content:"▾ "}
+.zwin > summary:hover{color:var(--tekst)}
+.zwin > summary h2{display:inline; border:none; padding:0}
+.zwin[open] > summary{margin-bottom:14px}
+.zwin > :not(summary){margin-top:10px}
 .wzrost-plus{color:var(--jedz)} .wzrost-minus{color:var(--furia)}
 .awans{font-size:11px; color:var(--diax); font-family:"IBM Plex Mono",monospace}
 .epoka-glowa{display:flex; align-items:baseline; justify-content:space-between; gap:16px;
@@ -215,6 +224,7 @@ footer code{font-family:"IBM Plex Mono",monospace; font-size:12px; background:va
       <div class="krok"><i style="background:var(--k-farm)"></i><b>Farmy</b>
         <span>Cała reszta miejsca. Do oporu — aż nie zostanie ani jedno wolne pole.</span></div>
     </div>
+    <details class="zwin"><summary>Stare warsztaty, kultura, puste pola i złoto</summary>
     <p class="wstep" style="margin-top:2px"><span class="wsz"><s>■</s></span>
       <b>Stare warsztaty</b> — z wcześniejszych epok, przepalane na iskry do ekwipunku — stoją poza tą
       kolejką. Ile ich trzymać, to osobna decyzja; nie wchodzą w miejsce farm.
@@ -230,10 +240,11 @@ footer code{font-family:"IBM Plex Mono",monospace; font-size:12px; background:va
     <p class="wstep" style="margin-top:2px"><b>Złoto</b> wchodzi do wyniku przez iskry, ale waży
       niewiele — bo w praktyce ma się go nadmiar i nikt w gildii nie zbliża się do dziennego
       limitu przepalania. To zasób, którego się nie zbiera, tylko wymienia.</p>
+    </details>
   </section>
 
   <section>
-    <h2>Trzy kolumny, które trzeba umieć czytać</h2>
+    <details class="zwin"><summary><h2>Trzy kolumny, które trzeba umieć czytać</h2></summary>
     <div class="klucz">
       <div><b class="w">Wynik dobowy — wszystko w jednej walucie</b>
         <span>Ile miasto daje przez dobę, licząc jedzenie, towary i złoto razem, w przeliczeniu
@@ -268,26 +279,11 @@ footer code{font-family:"IBM Plex Mono",monospace; font-size:12px; background:va
           nie ocenia: mówi tylko, na jakim etapie jest miasto. Złoto ma osobny limit 8,4 miliona
           i w tej gildii nikt się do niego nie zbliża.</span></div>
     </div>
+    </details>
   </section>
 
   <section>
     <h2>Tabele według epok</h2>
-    <p class="wstep"><b>Pasek z kolumnami</b> trzyma się góry okna i działa na wszystkie tabele
-      naraz: odznacz kolumnę, a zniknie wszędzie. Przyciski obok to gotowe zestawy —
-      „Produkcja” zostawia jedzenie, towary i złoto, „Budowa miasta” to, z czego miasto
-      jest zbudowane, „Wzrost” to, ile kto urósł od 2 września. Wybór zostaje zapamiętany.
-      <b>Wzrost</b> to różnica wyniku dobowego i punktów rankingu między 2 września
-      a dziś; ↑ przy nicku znaczy, że gracz w tym czasie przeszedł do następnej.
-      <b>Kliknij nagłówek, żeby posortować</b> — drugi klik odwraca kolejność.
-      Każda epoka sortuje się osobno. Domyślnie po Wyniku dobowym. <b>Miasto</b> to pasek
-      zajętości w kolejności z góry. <b>Warsztaty</b> czyta się jako trzy pokolenia:
-      <span class="wsz"><b>bieżąca epoka</b><em>·</em><s>do trzech wstecz</s><em>·</em><u>pradawne</u></span> —
-      pierwsza liczba zielenieje przy normie. <b>Puste</b> zielenieje przy zerze.
-      <b>Najedź myszą na dowolną liczbę</b> — pod każdą kryje się rozpisany rachunek, z którego
-      wyszła. <b>Dokupione</b> to pola kupione za diamenty, po 16 kratek za zamach — a cena rośnie
-      z każdym zakupem: pierwsze 16 pól kosztuje 190 diamentów, dziesiąte już 2 500,
-      a przy kilkunastu dokupionych trzeba odłożyć jakieś <b>4–5 tysięcy diamentów za kolejne
-      szesnaście kratek</b>. Najedź na liczbę, żeby zobaczyć, ile kosztuje następne pole.</p>
     <div class="wybor" id="wybor"></div>
     <div id="epoki" style="display:flex; flex-direction:column; gap:36px"></div>
   </section>
