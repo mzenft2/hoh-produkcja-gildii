@@ -43,7 +43,12 @@ body{margin:0; background:var(--ziemia); color:var(--tekst);
   font:400 16px/1.55 "Source Sans 3",system-ui,sans-serif; -webkit-font-smoothing:antialiased}
 .strona{max-width:1240px; margin:0 auto; padding:32px 20px 72px; display:flex; flex-direction:column; gap:40px}
 
-.szyld{display:flex; flex-direction:column; gap:14px}
+.szyld{display:flex; flex-direction:column; gap:14px; position:relative}
+/* znacznik wersji — po nim widać od razu, czy link pokazuje najnowszą wersję */
+.wersja{position:absolute; top:0; right:0; font:500 12px/1 "IBM Plex Mono",monospace;
+  color:var(--cichy); background:var(--plyta); border:1px solid var(--kreska); padding:6px 10px;
+  white-space:nowrap}
+.wersja b{color:var(--tekst); font-weight:600}
 .szyld .pas{width:56px; height:4px; background:var(--furia)}
 h1{font:700 40px/1.05 Bitter,Georgia,serif; margin:0; letter-spacing:-.015em; text-wrap:balance}
 .podtytul{margin:0; color:var(--cichy); max-width:66ch}
@@ -195,6 +200,7 @@ footer code{font-family:"IBM Plex Mono",monospace; font-size:12px; background:va
 <div class="strona">
 
   <header class="szyld">
+    <div class="wersja" title="data zestawienia — jeśli widzisz starszą, link pokazuje starą wersję">wersja z <b>2.10.2026</b></div>
     <div class="pas"></div>
     <h1>Produkcja Furii</h1>
     <p class="podtytul">Miasto ma tyle pól, ile ma — i każde oddane pod koszary czy warsztat
