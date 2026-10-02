@@ -87,6 +87,18 @@ h2{font:600 13px/1 "IBM Plex Mono",monospace; text-transform:uppercase; letter-s
 .widoki button[aria-pressed="true"]{background:var(--tekst); border-color:var(--tekst);
   color:var(--ziemia); font-weight:600}
 .widoki button:focus-visible{outline:2px solid var(--furia); outline-offset:2px}
+/* pasek wyboru kolumn — przyklejony u góry okna, działa na wszystkie tabele naraz */
+.wybor{position:sticky; top:0; z-index:5; background:var(--ziemia); padding:10px 0 10px;
+  border-bottom:1px solid var(--kreska); display:flex; flex-direction:column; gap:8px}
+.wybor .widoki{margin:0}
+.wybor .pola{display:flex; flex-wrap:wrap; gap:4px 6px}
+.wybor label{display:inline-flex; align-items:center; gap:5px; font-size:13px; cursor:pointer;
+  padding:3px 9px 3px 6px; border:1px solid var(--kreska); border-radius:2px; background:var(--plyta);
+  user-select:none; white-space:nowrap}
+.wybor label:has(input:not(:checked)){color:var(--cichy); background:none; border-style:dashed}
+.wybor input{accent-color:var(--furia); margin:0}
+.wzrost-plus{color:var(--jedz)} .wzrost-minus{color:var(--furia)}
+.awans{font-size:11px; color:var(--diax); font-family:"IBM Plex Mono",monospace}
 .epoka-glowa{display:flex; align-items:baseline; justify-content:space-between; gap:16px;
   padding-bottom:8px; border-bottom:2px solid var(--tekst)}
 .epoka-glowa h3{font:700 21px/1.2 Bitter,Georgia,serif; margin:0}
@@ -166,6 +178,9 @@ footer code{font-family:"IBM Plex Mono",monospace; font-size:12px; background:va
 @media (max-width:640px){
   h1{font-size:30px} .strona{padding:24px 14px 56px} .epoka{padding-inline:14px}
 }
+@media (max-width:900px){
+  .wybor{position:static}
+}
 </style>
 
 <div class="strona">
@@ -177,7 +192,8 @@ footer code{font-family:"IBM Plex Mono",monospace; font-size:12px; background:va
       to pole nieoddane farmie. <b>Dobrze zagrane miasto jest zapchane pod korek</b>: puste pole
       nie produkuje niczego. Wszystko liczone wewnątrz epoki, ze stanu miast na dziś.</p>
     <div class="metryki">
-      <div class="metryka"><b>91</b><span>graczy w Furii 1–5</span></div>
+      <div class="metryka"><b id="m-graczy">—</b><span>graczy w Furii 1–5</span></div>
+      <div class="metryka"><b id="m-wzrost" class="plus">—</b><span>typowy wzrost wyniku od 2 września</span></div>
       <div class="metryka"><b id="m-zero">—</b><span>miast zapchanych do zera</span></div>
       <div class="metryka"><b id="m-dziury" class="minus">—</b><span>z dziurą ponad 50 pól</span></div>
       <div class="metryka"><b id="m-strata" class="minus">—</b><span>pól odłogiem w gildii</span></div>
@@ -232,7 +248,7 @@ footer code{font-family:"IBM Plex Mono",monospace; font-size:12px; background:va
       <div><b class="k">Towary i złoto — po kursie pola i iskier</b>
         <span>Warsztat zajmuje 12 pól, tyle co gospodarstwo wiejskie, i zadowolony daje
           60 towarów na godzinę — trzydzieści razy dwa. Stąd kurs towaru: tyle jedzenia,
-          ile dałaby farma z tego samego kawałka ziemi (181 w gotyku, 128 w średniowieczu,
+          ile dałaby farma z tego samego kawałka ziemi (219 w późnym gotyku, 181 we wczesnym, 128 w średniowieczu,
           59 w feudalnej). Złoto wchodzi przez iskry: 84 000 złota to 170 iskier,
           a 70 towarów to 95 iskier, więc jeden towar wart jest 671 złota. Tą samą drogą
           złoto ląduje w jedzeniu — i wychodzi na to, czym jest: zasobem, którego się
@@ -256,9 +272,12 @@ footer code{font-family:"IBM Plex Mono",monospace; font-size:12px; background:va
 
   <section>
     <h2>Tabele według epok</h2>
-    <p class="wstep">Nad każdą tabelą są <b>zakładki</b>: „Wszystko” pokazuje pełen komplet,
-      „Produkcja” zawęża do jedzenia, towarów i złota, „Budowa miasta” do tego, z czego miasto
-      jest zbudowane. Wynik, sojusz i pasek zostają zawsze.
+    <p class="wstep"><b>Pasek z kolumnami</b> trzyma się góry okna i działa na wszystkie tabele
+      naraz: odznacz kolumnę, a zniknie wszędzie. Przyciski obok to gotowe zestawy —
+      „Produkcja” zostawia jedzenie, towary i złoto, „Budowa miasta” to, z czego miasto
+      jest zbudowane, „Wzrost” to, ile kto urósł od 2 września. Wybór zostaje zapamiętany.
+      <b>Wzrost</b> to różnica wyniku dobowego i punktów rankingu między 2 września
+      a dziś; ↑ przy nicku znaczy, że gracz w tym czasie przeszedł do następnej.
       <b>Kliknij nagłówek, żeby posortować</b> — drugi klik odwraca kolejność.
       Każda epoka sortuje się osobno. Domyślnie po Wyniku dobowym. <b>Miasto</b> to pasek
       zajętości w kolejności z góry. <b>Warsztaty</b> czyta się jako trzy pokolenia:
@@ -269,6 +288,7 @@ footer code{font-family:"IBM Plex Mono",monospace; font-size:12px; background:va
       z każdym zakupem: pierwsze 16 pól kosztuje 190 diamentów, dziesiąte już 2 500,
       a przy kilkunastu dokupionych trzeba odłożyć jakieś <b>4–5 tysięcy diamentów za kolejne
       szesnaście kratek</b>. Najedź na liczbę, żeby zobaczyć, ile kosztuje następne pole.</p>
+    <div class="wybor" id="wybor"></div>
     <div id="epoki" style="display:flex; flex-direction:column; gap:36px"></div>
   </section>
 
@@ -295,7 +315,11 @@ footer code{font-family:"IBM Plex Mono",monospace; font-size:12px; background:va
   </section>
 
   <footer>
-    Stan miast na 2 września 2026, prosto z bieżącego zapisu na forgeofgames.com.
+    Stan miast na 2 października 2026, pobrany prosto z gry przez forgeofgames.com;
+    punkt odniesienia dla kolumn wzrostu to zestawienie z 2 września 2026.
+    Kurs towaru w Późnej epoce gotyckiej (219) liczony tak samo jak pozostałe:
+    Kitsune ma 29 samych wiejskich farm tej epoki i 381 588 jedzenia na godzinę,
+    czyli 13 158 z jednej farmy ÷ 60 towarów.
     Sojusze <code>Furia · FURIA 2 · FURIA 3 · Furia 4 · Furia 5</code>, wszyscy członkowie.
     Towary to suma surowców warsztatowych bez podziału na nowe i stare — warsztat ma przełącznik
     produktu, więc strona nie mówi, co z czego wyszło. Liczby kultury pochodzą wprost
@@ -313,138 +337,120 @@ footer code{font-family:"IBM Plex Mono",monospace; font-size:12px; background:va
 //  farmy,warsztBież,doTrzech,pradawne, puste, powAdm,powKosz,powFarm,powDom,powKult,
 //  kulturaWykorzystanie, kulturaZmarnowane%]
 const D=[
-["Furia","Joker","EG",1535207,472549,253606,300,1168,17,39,0,0,5,0,70,106,467,346,119,8.06,10],
-["Furia","Avatar","EG",1389163,331128,235175,539,1120,14,26,3,6,0,18,70,106,339,360,119,7.04,12],
-["Furia","KFS23","EG",1252297,376376,239382,360,1120,14,31,6,0,0,0,67,106,363,380,132,8.29,48],
-["Furia","Dominik","EG",1227359,299300,191002,344,1024,8,26,6,0,0,0,86,106,316,349,95,7.92,78],
-["Furia","Wroni","EG",1220935,307673,239261,477,1184,18,27,6,3,0,4,92,106,328,408,138,7.48,63],
-["Furia","oncki","EG",1197254,288447,157201,353,1072,11,26,3,3,0,4,92,106,317,374,107,4.54,90],
-["Furia","Miten","EG",1186373,246484,151355,334,992,6,19,6,0,0,1,92,106,250,382,89,5.34,83],
-["Furia","Memku","EG",1178984,263230,203228,360,1056,10,21,3,3,0,5,86,106,280,378,129,6.46,66],
-["Furia","Prinzeregent","EG",1088037,204161,156469,618,1008,7,17,6,3,3,13,61,106,216,350,118,6.04,68],
-["Furia","mack","EG",1057258,238808,194926,540,1040,9,20,6,3,0,3,86,106,252,367,118,8.49,45],
-["Furia","Vigo","EG",1054149,171006,180058,430,976,5,18,3,3,0,7,92,106,236,331,132,6.09,61],
-["Furia","Madzia","EG",1052337,292206,204567,360,1008,7,25,6,0,0,4,70,106,308,332,116,7.78,59],
-["Furia","Jacuś","EG",1043468,196744,201367,540,1008,7,16,6,3,0,5,92,106,208,367,122,6.91,59],
-["Furia","Kitsune","EG",1030408,330998,205895,300,1024,8,29,3,0,2,1,70,106,348,324,115,8.49,45],
-["Furia","Disu","EG",972652,215612,156252,540,992,7,18,9,0,0,7,86,106,217,358,110,5.57,74],
-["Furia","Wojtek2019","EG",971508,133178,177732,515,976,6,13,7,2,0,25,92,106,184,371,90,6.03,91],
-["Furia","i k o","EG",928501,171006,180058,430,1024,9,18,1,8,0,8,92,106,236,359,115,5.61,88],
-["Furia","Vesna","EG",891113,198865,140094,420,1056,10,16,7,0,0,71,57,106,232,356,150,2.75,91],
-["Furia","BacaPL","EG",837576,157743,173474,540,960,5,13,6,3,0,58,61,106,168,297,162,5.66,35],
-["Furia","Agrael","EG",772167,201507,184422,540,1024,9,18,6,3,0,65,76,106,220,330,119,6.78,59],
-["FURIA 2","Odynczyk","EG",1059532,302494,198808,273,1056,10,27,3,2,0,5,70,106,340,352,123,6.64,72],
-["FURIA 2","Xysiu","EG",995787,315389,215401,360,1136,15,27,6,0,0,80,61,106,315,350,152,6.51,52],
-["FURIA 2","Adibe","EG",923438,262994,217667,345,1024,8,23,6,0,0,0,88,106,276,357,125,7.39,59],
-["FURIA 2","Chrzanu","EG",916264,127222,177149,540,960,4,9,0,10,0,22,77,106,136,364,135,5.53,50],
-["FURIA 2","Justyna","HMA",908992,151801,135905,394,960,5,16,9,0,0,3,92,106,220,381,50,6.7,96],
-["FURIA 2","mrKylo","EG",868373,180846,133477,375,912,2,13,3,4,0,31,61,106,200,337,93,5.05,89],
-["FURIA 2","misteraja","HMA",867923,113493,104435,400,928,3,17,7,0,0,31,92,106,228,292,95,4.53,87],
-["FURIA 2","Jay Jay","HMA",859512,149532,130871,512,1008,8,16,10,0,0,5,77,106,224,394,82,4.45,93],
-["FURIA 2","nukleardefcon","EG",856357,202708,136581,360,992,7,18,3,3,0,28,92,106,248,335,111,5.41,81],
-["FURIA 2","Francesco 99","EG",843989,189321,195353,538,992,7,16,3,6,0,11,67,106,216,357,127,6.74,75],
-["FURIA 2","siwy","EG",801474,163672,157904,325,928,3,14,6,0,0,4,76,106,204,341,125,3.99,83],
-["FURIA 2","Kasuga","EG",794628,78572,139120,653,912,2,8,2,9,0,5,92,106,124,338,115,4.81,78],
-["FURIA 2","Zenmar","EG",783123,230336,190286,717,1024,8,21,5,4,3,0,61,106,252,366,95,7.95,76],
-["FURIA 2","Hector","HMA",780856,154404,186248,540,1024,10,19,9,0,0,0,76,106,228,348,158,6.48,42],
-["FURIA 2","rvn18","EG",763542,126020,194152,540,928,3,10,3,6,0,15,61,106,160,336,142,6.61,40],
-["FURIA 2","Piotr","HMA",751473,123480,116223,474,976,7,14,0,9,0,7,83,106,208,388,76,5.2,94],
-["FURIA 2","Ewelajna","EG",710673,137520,132253,540,960,5,17,3,6,0,28,61,106,208,304,145,5.29,66],
-["FURIA 2","Henefas","HMA",684558,103762,69056,240,896,1,12,3,1,1,179,92,106,164,206,89,4.54,64],
-["FURIA 2","Darko","KoS",624240,92728,78783,127,880,2,24,3,0,0,4,57,106,328,340,9,6.2,100],
-["FURIA 2","Seth","FA",452169,82941,91801,360,960,8,19,6,0,0,14,77,106,264,344,83,7.52,84],
-["FURIA 3","maksiu64","EG",967256,203141,130931,499,992,7,17,6,3,0,2,76,106,224,381,95,7.1,56],
-["FURIA 3","Ewela","EG",869422,126597,141496,540,992,7,10,7,2,0,15,88,106,152,356,167,3.7,81],
-["FURIA 3","Kedarlic","HMA",760586,105309,121729,347,864,0,17,3,3,0,10,92,106,212,275,97,6.14,79],
-["FURIA 3","Piotr","EG",759325,174626,127907,540,960,5,13,6,3,0,4,61,106,208,393,80,5.12,86],
-["FURIA 3","Waski67","EG",755447,164258,125644,416,960,5,18,1,6,0,15,61,106,228,303,163,4.97,28],
-["FURIA 3","GanjaMan","EG",754294,151106,136789,383,944,4,13,3,4,0,10,67,106,208,399,70,3.95,94],
-["FURIA 3","Mefi","EG",750518,216871,103281,420,1040,9,23,2,4,1,22,61,106,282,329,156,5.43,45],
-["FURIA 3","Miętuska","HMA",729834,135189,170806,420,896,1,13,7,0,0,7,57,106,200,324,118,6.5,61],
-["FURIA 3","Paweł","HMA",714744,121883,108843,360,928,3,11,6,0,0,15,92,106,176,311,156,3.32,76],
-["FURIA 3","Cooper","EG",689662,237008,179837,528,1008,7,22,3,6,0,2,61,106,264,348,119,7.81,64],
-["FURIA 3","Mat998","EG",687551,201915,149410,522,1024,8,22,3,6,0,18,70,106,268,361,93,7.96,71],
-["FURIA 3","DS70","HMA",675449,84550,144200,414,880,1,9,3,6,0,8,82,106,144,336,96,6.31,88],
-["FURIA 3","qlim6i","KoS",639096,141887,141471,420,1008,8,20,3,0,4,0,70,106,264,328,156,5.89,63],
-["FURIA 3","Amarylis","HMA",633551,176268,169605,540,976,6,21,9,0,0,0,70,106,252,340,100,7.58,71],
-["FURIA 3","Jasny Gwint","IE",629809,69129,108237,360,896,2,11,6,0,0,9,76,106,168,287,178,4.24,47],
-["FURIA 3","Sage Love","KoS",624295,79270,106692,350,848,2,17,0,6,0,13,76,106,204,272,105,6.17,82],
-["FURIA 3","Pan Karaluch","HMA",597833,177162,173045,518,1008,8,22,9,0,0,0,70,106,264,360,100,7.35,85],
-["FURIA 3","MefistoGhost","HMA",595119,160010,169118,569,1008,8,17,9,0,1,0,61,106,224,369,128,6.35,61],
-["FURIA 3","Jaksa","IE",501273,53745,77862,549,960,9,9,7,0,6,23,92,106,132,307,144,4.53,95],
-["FURIA 3","Ludwik","IE",441692,32878,55951,592,816,0,7,9,0,5,25,92,106,88,267,70,4.09,90],
-["Furia 4","ROTUMBA","EG",1087217,204139,150615,402,880,0,18,4,3,0,0,76,106,216,288,110,5.78,69],
-["Furia 4","Yann","EG",976370,95566,193670,685,912,2,8,12,0,0,2,92,106,112,357,99,6.33,78],
-["Furia 4","Redmonkey","EG",828075,130978,157170,540,960,5,11,3,6,0,5,73,106,172,369,127,6.2,48],
-["Furia 4","Daniel","HMA",774665,127094,126432,419,944,4,15,9,0,0,15,61,106,212,334,108,4.65,86],
-["Furia 4","koralina","HMA",657683,117037,147331,412,912,4,14,0,8,0,9,67,106,181,304,149,5.92,47],
-["Furia 4","mJ..","KoS",637817,116086,99746,356,960,7,16,0,6,0,5,73,106,219,337,148,3.97,88],
-["Furia 4","Szymonides","HMA",608581,89738,125434,360,896,1,14,9,0,0,51,83,106,180,316,52,7.16,98],
-["Furia 4","Ksena","HMA",588097,47898,81708,285,880,1,12,0,7,0,67,92,106,168,316,47,4.7,93],
-["Furia 4","LRosslin","IE",505124,82560,119870,532,1008,10,14,8,1,0,77,92,106,171,348,106,6.56,86],
-["Furia 4","Jaksa1","IE",441660,48782,63977,471,944,9,10,0,6,6,21,92,106,148,297,136,4.61,92],
-["Furia 4","VETO","KoS",418399,54554,100808,469,976,7,14,8,2,0,0,70,106,204,405,71,5.03,90],
-["Furia 4","L0buz","IE",408329,56197,82993,230,864,3,12,3,3,0,5,83,106,184,304,110,5.15,90],
-["Furia 4","Mordimer","FA",401688,64082,66003,262,912,6,15,6,0,0,60,76,106,220,289,89,4.72,93],
-["Furia 4","TJman","IE",390988,51337,63125,350,832,1,13,6,0,6,24,76,106,168,254,60,4.49,94],
-["Furia 4","Lord Samael","FA",372506,33298,79539,300,880,5,13,9,0,0,0,92,106,188,363,23,6.36,100],
-["Furia 4","Lampii","FA",367879,75932,106249,480,1024,10,20,7,2,0,32,70,106,240,336,132,6.44,73],
-["Furia 4","Magdalleny","FA",362020,59257,93473,526,880,5,15,9,0,0,43,57,106,177,297,92,6.92,90],
-["Furia 4","Kropcio","IE",334712,90347,89992,540,928,4,18,9,0,0,16,61,106,210,332,95,7.63,77],
-["Furia 4","Lokiar","IE",306888,49928,99526,453,864,2,11,3,6,0,11,70,106,148,306,115,5.52,78],
-["Furia 4","Pays","FA",240387,42552,90592,519,912,7,12,7,2,0,32,92,106,144,284,146,5.93,66],
-["Furia 5","Hans Olo","HMA",823817,133022,130371,478,960,6,15,10,0,0,3,83,106,208,373,67,5.15,94],
-["Furia 5","Kamil89Pe","HMA",707962,18241,74511,555,880,0,6,3,3,4,201,92,106,76,231,54,5.33,66],
-["Furia 5","ZenekDreptak","FA",249180,23671,33682,111,832,9,13,3,8,0,137,92,106,176,151,38,3.4,99],
-["Furia 5","MonteChristo77","FA",245754,9315,36104,407,800,0,5,1,10,0,1,61,106,72,293,135,4.1,89],
-["Furia 5","Marninio","AoF",239338,16159,72739,426,768,2,6,9,0,0,10,92,106,84,258,110,4.82,93],
-["Furia 5","lukasz1791","AoF",192749,28948,65657,526,784,3,10,4,6,0,14,61,106,128,244,111,5.78,84],
-["Furia 5","Salix","AoF",188951,19231,46353,395,704,0,5,2,9,0,7,92,106,80,228,59,4.22,96],
-["Furia 5","Alexianna","BE",172716,9082,33363,194,720,1,8,4,5,0,57,92,106,100,200,57,4.22,95],
-["Furia 5","DDark","BE",159477,9315,36104,407,720,2,6,3,9,0,28,98,106,80,192,72,4.25,93],
-["Furia 5","sharkozur","BE",147686,22194,45051,291,752,1,9,5,4,0,38,61,106,128,227,84,5.1,96],
-["Furia 5","JURKO","RE",123135,10323,20150,370,704,0,6,9,0,0,119,92,106,76,181,22,4.54,100]
+["Furia","Joker","LG",1663460,510317,262107,480,1184,17,37,3,0,5,0,70,106,435,358,119,7.73,null,"2026-10-02"],
+["Furia","Avatar","LG",1511472,357075,250866,540,1136,14,26,0,9,0,34,70,106,339,360,119,7.11,null,"2026-10-02"],
+["Furia","KFS23","LG",1334391,392557,250847,540,1136,14,28,6,3,0,16,61,106,327,386,132,8.41,null,"2026-10-02"],
+["Furia","Dominik","LG",1307203,356783,199683,404,1056,9,27,3,3,1,0,86,106,328,353,99,8.27,null,"2026-10-02"],
+["Furia","Wroni","LG",1300019,388797,253418,540,1200,18,28,3,6,0,2,92,106,327,414,151,7.33,null,"2026-10-02"],
+["Furia","Miten","LG",1261982,281853,153389,335,992,6,19,3,3,0,1,92,106,250,382,89,5.4,null,"2026-10-02"],
+["Furia","oncki","LG",1256769,324696,159986,353,1072,11,26,3,3,0,4,92,106,317,374,107,4.61,null,"2026-10-02"],
+["Furia","Memku","LG",1233145,317736,207940,360,1088,11,22,4,2,0,21,86,106,296,378,129,6.31,null,"2026-10-02"],
+["Furia","Kitsune","LG",1139588,381588,210034,360,1040,8,29,3,0,3,5,70,106,348,324,115,8.55,null,"2026-10-02"],
+["Furia","Prinzeregent","LG",1136621,233373,154601,477,1008,7,17,6,0,3,46,61,106,216,350,121,5.77,null,"2026-10-02"],
+["Furia","Odynczyk","LG",1121451,350479,208826,285,1056,10,28,3,2,0,5,70,106,344,348,123,7.37,null,"2026-10-02"],
+["Furia","Madzia","LG",1114724,305062,204909,360,1024,7,25,6,0,0,20,70,106,308,332,116,7.73,null,"2026-10-02"],
+["Furia","Jacuś","LG",1109561,199173,200239,540,1024,7,16,6,3,0,21,92,106,208,367,122,6.92,null,"2026-10-02"],
+["Furia","Vigo","LG",1101545,257825,197871,360,992,5,19,3,3,0,0,92,106,252,343,127,6.86,null,"2026-10-02"],
+["Furia","Disu","LG",1028925,218992,163101,540,1008,7,18,3,6,0,23,86,106,217,358,110,5.63,null,"2026-10-02"],
+["Furia","Wojtek2019","LG",1027364,147855,179414,403,976,6,14,0,7,0,27,92,106,200,371,96,6.07,null,"2026-10-02"],
+["Furia","Vesna","LG",932812,265313,140740,360,1056,10,19,6,0,0,30,57,106,273,368,150,3.11,null,"2026-10-02"],
+["Furia","BacaPL","LG",893081,196816,176482,540,976,5,16,3,6,0,19,61,106,204,313,165,5.8,null,"2026-10-02"],
+["Furia","Zenmar","LG",855906,288650,192159,657,1056,9,24,4,2,5,0,61,106,288,374,95,7.99,null,"2026-10-02"],
+["Furia","Agrael","LG",834012,207642,191977,480,1040,9,19,5,3,0,61,76,106,232,350,119,6.68,null,"2026-10-02"],
+["FURIA 2","jazon","LG",1066270,197972,203915,534,1008,7,14,6,3,0,24,77,106,196,345,152,5.79,null,"2026-10-02"],
+["FURIA 2","Xysiu","EG",1046572,331373,223799,360,1152,15,27,6,0,0,96,61,106,315,350,152,6.48,null,"2026-10-02"],
+["FURIA 2","Adibe","LG",1012141,324070,202678,408,1040,8,25,3,3,1,0,82,106,300,341,127,7.2,null,"2026-10-02"],
+["FURIA 2","Chrzanu","LG",975759,145626,191633,180,960,4,9,3,0,0,101,77,106,136,364,140,5.1,null,"2026-10-02"],
+["FURIA 2","i k o","EG",967879,175391,183154,433,1024,9,18,5,4,0,4,92,106,236,363,115,5.62,null,"2026-10-02"],
+["FURIA 2","Justyna","HMA",961487,151801,136489,394,960,5,16,9,0,0,0,92,106,220,381,53,6.7,null,"2026-10-02"],
+["FURIA 2","misteraja","HMA",929713,153419,131745,393,928,3,17,7,0,0,1,92,106,228,315,102,5.23,null,"2026-10-02"],
+["FURIA 2","mrKylo","LG",924770,191146,140161,435,960,3,13,0,8,0,50,61,106,200,345,102,5.19,null,"2026-10-02"],
+["FURIA 2","Jay Jay","EG",921159,156960,132459,518,1024,8,16,3,7,0,21,77,106,224,394,82,4.51,null,"2026-10-02"],
+["FURIA 2","nukleardefcon","EG",914722,208096,125584,360,1008,8,18,3,3,0,30,86,106,248,339,127,4.44,null,"2026-10-02"],
+["FURIA 2","Francesco 99","EG",902956,196645,203888,540,992,7,16,6,3,0,5,67,106,216,357,133,6.74,null,"2026-10-02"],
+["FURIA 2","siwy","LG",839081,165850,161605,327,928,3,14,0,6,0,4,76,106,204,341,125,4.04,null,"2026-10-02"],
+["FURIA 2","Hector","EG",836710,157471,187979,540,1024,10,19,0,9,0,0,76,106,228,348,158,6.47,null,"2026-10-02"],
+["FURIA 2","Kasuga","EG",833184,68416,147813,692,912,2,7,3,9,0,2,92,106,112,341,115,4.95,null,"2026-10-02"],
+["FURIA 2","rvn18","EG",816017,168338,166599,540,944,3,12,3,6,0,4,61,106,192,368,105,6.31,null,"2026-10-02"],
+["FURIA 2","Piotr","HMA",814861,130853,117553,410,992,7,15,4,4,0,4,92,106,224,388,82,5.36,null,"2026-10-02"],
+["FURIA 2","Ewelajna","EG",746138,143167,136061,540,976,6,17,3,6,0,36,61,106,208,312,145,5.28,null,"2026-10-02"],
+["FURIA 2","Henefas","HMA",718758,115588,74711,180,896,1,13,3,1,1,157,92,106,180,210,91,4.54,null,"2026-10-02"],
+["FURIA 2","Seth","FA",502004,82636,97343,360,960,8,19,6,0,0,14,77,106,264,344,83,7.59,null,"2026-10-02"],
+["FURIA 2","Kropcio","KoS",404743,109172,115090,720,960,5,17,5,4,3,0,61,106,198,356,95,7.74,null,"2026-10-02"],
+["FURIA 3","Adamus","EG",1018038,198177,206749,540,1024,9,18,6,3,0,0,92,106,228,353,137,7,null,"2026-10-02"],
+["FURIA 3","Ewela","EG",897931,152597,144866,360,992,7,13,6,0,0,0,88,106,188,356,182,3.57,null,"2026-10-02"],
+["FURIA 3","Kedarlic","HMA",825306,138914,125267,349,880,0,18,6,0,0,3,92,106,224,283,100,6,null,"2026-10-02"],
+["FURIA 3","Piotr","EG",815729,155877,130005,540,976,5,13,6,3,0,4,77,106,208,393,80,5.15,null,"2026-10-02"],
+["FURIA 3","GanjaMan","EG",811417,158238,132926,356,944,4,14,3,4,0,14,67,106,224,379,70,3.81,null,"2026-10-02"],
+["FURIA 3","Waski67","EG",808436,188215,135063,463,992,7,18,3,5,0,12,61,106,228,319,170,5.01,null,"2026-10-02"],
+["FURIA 3","Mefi","EG",803706,221478,106951,420,1040,9,23,3,3,1,18,61,106,282,333,156,5.43,null,"2026-10-02"],
+["FURIA 3","Miętuska","EG",790110,138722,172273,420,912,2,13,0,7,0,23,57,106,200,324,118,6.54,null,"2026-10-02"],
+["FURIA 3","Cooper","EG",758116,237008,199207,540,1008,7,22,3,6,0,2,61,106,264,348,119,7.8,null,"2026-10-02"],
+["FURIA 3","Paweł","HMA",749788,128012,113132,360,944,4,11,6,0,0,31,92,106,176,311,156,3.43,null,"2026-10-02"],
+["FURIA 3","Mat998","EG",748140,239323,147070,524,1024,8,22,4,5,1,6,70,106,268,361,93,8.01,null,"2026-10-02"],
+["FURIA 3","DS70","HMA",724390,87976,154116,500,880,1,9,9,0,0,5,82,106,144,336,99,6.37,null,"2026-10-02"],
+["FURIA 3","Amarylis","HMA",680400,193792,160649,540,1024,8,23,9,0,0,8,70,106,276,368,88,7.63,null,"2026-10-02"],
+["FURIA 3","qlim6i","KoS",679318,145544,152037,420,1024,8,20,3,0,4,16,70,106,264,328,156,5.99,null,"2026-10-02"],
+["FURIA 3","Sage Love","KoS",675202,116281,108684,350,880,2,20,2,4,0,20,61,106,240,272,109,6.14,null,"2026-10-02"],
+["FURIA 3","Jasny Gwint","IE",664666,73724,115434,360,912,2,11,6,0,0,2,76,106,176,292,188,4.17,null,"2026-10-02"],
+["FURIA 3","Pan Karaluch","HMA",654550,184912,176845,540,1024,9,22,9,0,0,0,86,106,264,360,100,7.59,null,"2026-10-02"],
+["FURIA 3","MefistoGhost","EG",640771,179148,166244,600,1008,8,17,4,6,0,0,61,106,224,369,128,6.32,null,"2026-10-02"],
+["FURIA 3","ooola","KoS",470511,74687,82957,453,912,5,15,2,7,0,21,77,106,192,326,82,3.46,null,"2026-10-02"],
+["FURIA 3","Magdalleny","IE",380800,76592,103470,529,880,5,15,9,0,0,43,57,106,177,297,92,7.26,null,"2026-10-02"],
+["Furia 4","ROTUMBA","LG",1130598,205180,155103,402,880,0,18,0,7,0,0,76,106,216,288,110,5.82,null,"2026-10-02"],
+["Furia 4","Yann","LG",1015287,107077,194808,686,960,4,8,4,8,0,50,92,106,112,357,99,6.38,null,"2026-10-02"],
+["Furia 4","maksiu64","LG",993204,205910,131943,503,1008,7,17,1,8,0,2,92,106,224,381,95,7.13,null,"2026-10-02"],
+["Furia 4","Daniel","EG",817384,117320,128288,420,944,4,15,0,9,0,12,61,106,212,334,111,4.56,null,"2026-10-02"],
+["Furia 4","Szymonides","HMA",642402,96556,138968,408,896,1,14,9,0,0,51,83,106,180,316,52,7.13,null,"2026-10-02"],
+["Furia 4","Ksena","HMA",626113,62525,85628,290,880,1,12,0,7,0,65,92,106,168,316,49,4.7,null,"2026-10-02"],
+["Furia 4","LRosslin","IE",548883,110090,122370,531,1008,10,17,9,0,0,35,92,106,207,350,110,6.95,null,"2026-10-02"],
+["Furia 4","Jaksa","IE",542667,55515,77374,576,960,9,9,7,0,6,20,92,106,132,307,147,4.5,null,"2026-10-02"],
+["Furia 4","VETO","HMA",492484,54107,103630,463,976,7,14,4,6,0,0,70,106,204,405,71,5.11,null,"2026-10-02"],
+["Furia 4","Jaksa1","IE",485533,58718,64685,493,960,9,10,6,0,6,36,92,106,148,297,137,4.61,null,"2026-10-02"],
+["Furia 4","struś bimbropęd","AoF",481288,66141,58603,161,864,4,22,3,0,0,1,67,106,276,284,94,3.79,null,"2026-10-02"],
+["Furia 4","Mordimer","IE",439426,72065,77167,266,928,6,15,2,4,0,56,76,106,220,309,89,5.17,null,"2026-10-02"],
+["Furia 4","TJman","IE",424762,55088,67942,351,832,1,13,6,0,6,24,76,106,168,254,60,4.79,null,"2026-10-02"],
+["Furia 4","Lampii","FA",422229,82172,108027,540,1024,10,20,9,0,0,32,70,106,240,336,132,6.55,null,"2026-10-02"],
+["Furia 4","Lord Samael","FA",406322,36571,86600,304,896,6,14,9,0,0,0,76,106,204,379,23,6.3,null,"2026-10-02"],
+["Furia 4","Lokiar","IE",362814,61084,111587,515,896,2,12,6,3,0,8,70,106,160,319,125,5.52,null,"2026-10-02"],
+["Furia 4","Chibizuru","IE",313948,45754,100863,492,896,6,10,3,9,0,6,57,106,136,333,114,6.31,null,"2026-10-02"],
+["Furia 4","Pays","FA",291682,46061,96575,519,912,7,12,9,0,0,32,92,106,144,284,146,5.93,null,"2026-10-02"],
+["Furia 4","Inglorion","FA",209062,31148,60822,356,768,0,9,0,6,0,95,92,106,116,202,85,5.79,null,"2026-10-02"],
+["Furia 5","Kamil89Pe","HMA",729319,51624,45292,542,880,0,6,3,3,4,201,92,106,76,231,54,5.33,null,"2026-10-02"],
+["Furia 5","MonteChristo77","FA",304601,21041,79472,584,800,0,5,7,4,0,1,61,106,72,293,135,4.13,null,"2026-10-02"],
+["Furia 5","ZenekDreptak","IE",287312,24130,36456,115,832,9,13,0,3,8,137,92,106,176,151,38,3.57,null,"2026-10-02"],
+["Furia 5","Marninio","FA",265163,21091,77352,429,784,2,7,0,9,0,0,92,106,96,266,116,4.92,null,"2026-10-02"],
+["Furia 5","Gonzo88","FA",225528,28041,84444,464,848,4,7,8,1,0,49,61,106,112,291,121,4.81,null,"2026-10-02"],
+["Furia 5","Salix","AoF",221878,22002,53567,411,736,0,6,6,5,0,5,92,106,96,244,61,4.23,null,"2026-10-02"],
+["Furia 5","lukasz1791","AoF",196756,26797,65657,474,784,3,10,4,6,0,14,61,106,128,244,111,5.78,null,"2026-10-02"],
+["Furia 5","sharkozur","AoF",188501,28082,57663,301,800,3,9,4,4,0,82,61,106,128,239,88,5.21,null,"2026-10-02"],
+["Furia 5","Alexianna","BE",183368,9671,33965,237,720,1,8,4,6,0,45,92,106,100,200,57,4.32,null,"2026-10-02"],
+["Furia 5","DDark","AoF",177980,15991,40574,293,736,2,6,0,12,0,52,82,106,80,192,80,4.18,null,"2026-10-02"],
+["Furia 5","JURKO","BE",141183,12389,25993,458,736,0,6,1,11,0,87,92,106,76,209,22,4.51,null,"2026-10-02"]
 ];
 const CENA={0:0,1:190,2:480,3:970,4:1560,5:2250,6:3140,7:4130,8:5630,9:7630,
   10:10130,11:13130,14:28130,15:35130,17:52130,18:62130};
 // realna odbieralność: wiejskie dojrzewają co 3 h (realnie ~18 h na dobę),
 // domowe i luksusowe co 6 h (~22,5 h). Kolejność zgodna z tablicą D.
-const ODB=[0.7844,0.8491,0.7800,0.7582,0.7579,0.7782,0.8507,0.8185,0.7871,0.7816,
-0.8075,0.7670,0.8020,0.7500,0.7790,0.8574,0.8075,0.8732,0.7981,0.7619,
-0.7813,0.7841,0.7500,0.9002,0.8385,0.9119,0.8223,0.8503,0.8398,0.8266,
-0.8764,0.9168,0.7500,0.7500,0.9375,0.8891,0.7626,0.8346,0.8346,0.8454,
-0.8107,0.9040,0.7749,0.9375,0.7851,0.9375,0.8025,0.9119,0.9375,0.7500,
-0.7597,0.9375,0.8119,0.7500,0.9071,0.7500,0.7500,0.8107,0.8807,0.7802,
-0.7500,0.8503,0.9225,0.8565,0.8278,0.8994,0.7948,0.8503,0.8481,0.8866,
-0.8764,0.9097,0.8807,0.7981,0.8715,0.7500,0.7711,0.7841,0.8244,0.7500,
-0.8440,0.7851,0.8284,0.8687,0.8503,0.7919,0.9375,0.7765,0.8185,0.8606,0.7851];
+const ODB=[0.7753,0.849,0.7828,0.7579,0.7828,0.8507,0.7782,0.8244,0.75,0.7871,0.7652,0.7671,0.802,0.815,0.7789,0.8635,0.8854,0.7893,0.75,0.7613,0.8503,0.784,0.75,0.9002,0.8075,0.8385,0.8223,0.9119,0.8503,0.8399,0.8266,0.8764,0.75,0.9375,0.9375,0.8925,0.7626,0.8431,0.8454,0.7858,0.7851,0.8715,0.7736,0.9375,0.9375,0.7851,0.8025,0.9119,0.75,0.9375,0.7597,0.9375,0.75,0.8119,0.75,0.9375,0.75,0.8108,0.7919,0.771,0.75,0.8503,0.8108,0.8565,0.7948,0.8503,0.8331,0.8807,0.8764,0.8866,0.7788,0.8807,0.7981,0.75,0.8764,0.8185,0.8314,0.75,0.7964,0.7851,0.8687,0.8284,0.8368,0.9375,0.9375,0.7919,0.8606,0.7765,0.8185,0.7851];
 
-const NAZWY={EG:"Wczesna epoka gotycka",HMA:"Pełne średniowiecze",KoS:"Królestwo Sycylii",
+// stan z 2 września 2026: nick → [punkty, wynik dobowy, epoka]; dwóch Piotrów rozróżnia sojusz
+const POPRZ={"Joker":[1535207,11841043,"EG"],"Avatar":[1389163,10611779,"EG"],"KFS23":[1252297,10159339,"EG"],"Dominik":[1227359,8177170,"EG"],"Wroni":[1220935,9217493,"EG"],"oncki":[1197254,7938406,"EG"],"Miten":[1186373,7463171,"EG"],"Memku":[1178984,8050412,"EG"],"Prinzeregent":[1088037,7554243,"EG"],"mack":[1057258,8087351,"EG"],"Vigo":[1054149,6347697,"EG"],"Madzia":[1052337,8267118,"EG"],"Jacuś":[1043468,7436323,"EG"],"Kitsune":[1030408,8594112,"EG"],"Disu":[972652,7388405,"EG"],"Wojtek2019":[971508,6128267,"EG"],"i k o":[928501,6347697,"EG"],"Vesna":[891113,6899011,"EG"],"BacaPL":[837576,6490290,"EG"],"Agrael":[772167,7224369,"EG"],"Odynczyk":[1059532,8145104,"EG"],"Xysiu":[995787,8893445,"EG"],"Adibe":[923438,7641731,"EG"],"Chrzanu":[916264,6241214,"EG"],"Justyna":[908992,4887417,"HMA"],"mrKylo":[868373,6451042,"EG"],"misteraja":[867923,3946736,"HMA"],"Jay Jay":[859512,5223552,"HMA"],"nukleardefcon":[856357,6533674,"EG"],"Francesco 99":[843989,7357598,"EG"],"siwy":[801474,5876669,"EG"],"Kasuga":[794628,5466119,"EG"],"Zenmar":[783123,8492592,"EG"],"Hector":[780856,5290840,"HMA"],"rvn18":[763542,6438134,"EG"],"Piotr|FURIA 2":[751473,4623091,"HMA"],"Ewelajna":[710673,5718901,"EG"],"Henefas":[684558,3131829,"HMA"],"Darko":[624240,2314917,"KoS"],"Seth":[452169,2386326,"FA"],"maksiu64":[967256,6967767,"EG"],"Ewela":[869422,6008443,"EG"],"Kedarlic":[760586,3581784,"HMA"],"Piotr|FURIA 3":[759325,7102905,"EG"],"Waski67":[755447,5715528,"EG"],"GanjaMan":[754294,5949198,"EG"],"Mefi":[750518,6670048,"EG"],"Miętuska":[729834,5030923,"HMA"],"Paweł":[714744,4346598,"HMA"],"Cooper":[689662,7724026,"EG"],"Mat998":[687551,6916312,"EG"],"DS70":[675449,3834365,"HMA"],"qlim6i":[639096,3945678,"KoS"],"Amarylis":[633551,5608197,"HMA"],"Jasny Gwint":[629809,2443319,"IE"],"Sage Love":[624295,2379716,"KoS"],"Pan Karaluch":[597833,5572454,"HMA"],"MefistoGhost":[595119,5635514,"HMA"],"Jaksa":[501273,2333067,"IE"],"Ludwik":[441692,1831326,"IE"],"ROTUMBA":[1087217,6395859,"EG"],"Yann":[976370,6179678,"EG"],"Redmonkey":[828075,6263119,"EG"],"Daniel":[774665,4478548,"HMA"],"koralina":[657683,4265378,"HMA"],"mJ..":[637817,3450496,"KoS"],"Szymonides":[608581,3391957,"HMA"],"Ksena":[588097,2227063,"HMA"],"LRosslin":[505124,2959618,"IE"],"Jaksa1":[441660,2057425,"IE"],"VETO":[418399,2306676,"KoS"],"L0buz":[408329,1863572,"IE"],"Mordimer":[401688,1864765,"FA"],"TJman":[390988,1782666,"IE"],"Lord Samael":[372506,1289111,"FA"],"Lampii":[367879,2270671,"FA"],"Magdalleny":[362020,2038704,"FA"],"Kropcio":[334712,2913595,"IE"],"Lokiar":[306888,2070240,"IE"],"Pays":[240387,1692015,"FA"],"Hans Olo":[823817,4759780,"HMA"],"Kamil89Pe":[707962,2389793,"HMA"],"ZenekDreptak":[249180,698872,"FA"],"MonteChristo77":[245754,846709,"FA"],"Marninio":[239338,906916,"AoF"],"lukasz1791":[192749,1223931,"AoF"],"Salix":[188951,933905,"AoF"],"Alexianna":[172716,303786,"BE"],"DDark":[159477,437349,"BE"],"sharkozur":[147686,656097,"BE"],"JURKO":[123135,453729,"RE"]};
+const NAZWY={LG:"Późna epoka gotycka",EG:"Wczesna epoka gotycka",HMA:"Pełne średniowiecze",KoS:"Królestwo Sycylii",
   IE:"Epoka iberyjska",FA:"Epoka feudalna",AoF:"Epoka Franków",BE:"Epoka bizantyjska",RE:"Cesarstwo Rzymskie"};
-const PORZADEK=["EG","HMA","KoS","IE","FA","AoF","BE","RE"];
+const PORZADEK=["LG","EG","HMA","KoS","IE","FA","AoF","BE","RE"];
 const P=["klub","nick","ep","pkt","jedz","zloto","towar","poj","zakupy",
-  "farmy","wN","wS","wP","puste","pAdm","pKosz","pFarm","pDom","pKult","kult","zmarn"];
+  "farmy","wN","wS","wP","puste","pAdm","pKosz","pFarm","pDom","pKult","kult","zmarn","snap"];
 // siła robocza: [wolni pracownicy, wszyscy pracownicy] — kolejność zgodna z tablicą D
-const PRAC=[[6,109],[4,124],[4,102],[3,93],[4,108],[3,99],[11,101],[8,100],[2,93],[1,97],
-[3,95],[5,89],[6,97],[5,87],[3,93],[3,96],[3,95],[9,92],[2,79],[5,88],
-[5,94],[14,101],[9,93],[14,94],[1,101],[6,89],[-1,77],[2,103],[2,89],[5,94],
-[10,86],[-2,86],[1,97],[5,93],[4,89],[-1,98],[1,82],[-3,57],[3,89],[3,92],
-[10,101],[4,93],[1,73],[6,103],[3,80],[15,105],[1,88],[2,85],[4,83],[3,92],
-[5,96],[6,87],[5,86],[2,91],[4,77],[12,74],[4,95],[5,97],[-2,80],[0,70],
-[2,78],[2,94],[3,91],[1,88],[7,82],[6,88],[1,83],[6,80],[10,91],[0,78],
-[6,104],[4,81],[2,75],[5,67],[0,93],[7,89],[0,76],[7,88],[8,78],[4,76],
-[6,98],[3,74],[-1,41],[-4,48],[1,67],[1,65],[-1,61],[7,54],[-4,48],[2,58],[4,48]];
+const PRAC=[[0,110],[4,124],[0,104],[-1,94],[3,112],[11,101],[3,99],[4,100],[2,87],[12,91],[6,93],[6,89],[5,95],[3,91],[3,93],[9,96],[2,95],[0,83],[6,99],[13,93],[2,92],[14,101],[-1,87],[44,94],[4,96],[1,101],[-2,84],[3,91],[2,103],[3,90],[6,95],[10,86],[4,92],[2,87],[4,97],[2,98],[3,84],[-1,58],[5,92],[4,94],[-2,94],[15,93],[0,75],[11,103],[6,100],[2,84],[2,89],[2,85],[4,93],[4,83],[3,96],[1,87],[5,98],[7,88],[4,74],[2,79],[2,96],[3,97],[0,84],[2,78],[2,78],[2,94],[7,101],[4,87],[1,83],[1,77],[1,92],[-3,79],[6,104],[-3,78],[8,76],[5,80],[5,67],[1,88],[8,99],[4,81],[8,86],[4,76],[0,55],[3,62],[3,74],[-1,41],[1,69],[9,77],[0,66],[6,65],[3,61],[6,54],[4,50],[0,55]];
 // ile jedzenia wart jest jeden towar w danej epoce — wyliczone z kosztu pola:
 // warsztat zajmuje 12 pól, tyle samo co gospodarstwo wiejskie, i daje 60 towarów/h
-const KURS={EG:181,HMA:128,KoS:78,IE:75,FA:59,AoF:45,BE:23,RE:27};
+// LG: Kitsune — 381 588 jedzenia/h z 29 wiejskich farm = 13 158 na farmę ÷ 60 towarów = 219
+const KURS={LG:219,EG:181,HMA:128,KoS:78,IE:75,FA:59,AoF:45,BE:23,RE:27};
 // złoto przez iskry: 84 000 złota = 170 iskier, 70 towarów = 95 isker
 // → 1 towar = 671 złota, więc złoto liczone kursem towaru podzielonym przez 671
 // budynki kupowane za diamenty: [farmy luksusowe, domy luksusowe, miejsca kultury luksusowe]
-const PREM={Joker:[3,33,10],Avatar:[3,56,13],KFS23:[3,2,0],Dominik:[0,0,1],oncki:[1,0,1],
-  Miten:[2,0,0],Disu:[1,0,0],Xysiu:[3,15,2],Kasuga:[0,1,0],Zenmar:[0,0,1],maksiu64:[0,1,0],
-  Mefi:[2,0,0],Cooper:[0,0,2],Mat998:[0,0,1],Amarylis:[0,0,3],"Pan Karaluch":[0,0,1],
-  koralina:[1,0,1],"mJ..":[3,0,0],LRosslin:[3,0,1],Magdalleny:[1,0,0],Kropcio:[2,0,1],
-  "Hans Olo":[0,2,0],Salix:[0,1,0]};
+const PREM={"Joker":[3,35,10],"Avatar":[3,56,13],"KFS23":[3,3,0],"Dominik":[0,0,1],"Wroni":[3,5,1],"Miten":[2,0,0],"oncki":[1,0,1],"Disu":[1,0,0],"Vesna":[1,0,0],"Zenmar":[0,0,1],"Xysiu":[3,15,2],"Kasuga":[0,1,0],"Kropcio":[2,0,1],"Mefi":[2,0,0],"Cooper":[0,0,2],"Mat998":[0,0,1],"Amarylis":[0,0,3],"Pan Karaluch":[0,0,1],"Magdalleny":[1,0,0],"maksiu64":[0,1,0],"LRosslin":[3,0,1],"Inglorion":[0,1,0],"Gonzo88":[0,1,1],"Salix":[0,1,0]};
 // ile pól zwykłej zabudowy trzeba, żeby dorównać jednemu budynkowi luksusowemu — minus jego własna powierzchnia
 // farma: 20 040/h z 9 pól, wiejska 940 na pole → równoważnik 21,3 pola, zysk 12,3
 // dom: 5 285/h z 6 pól, mały 547 na pole → równoważnik 9,7 pola, zysk 3,7
@@ -471,6 +477,12 @@ const lu=D.map((r,i)=>{const o=Object.fromEntries(P.map((k,j)=>[k,r[j]]));
   o.zaDiax=o.polaEksp+o.zyskLux;
   o.udzial=Math.round(o.zaDiax/o.poj*100);
   o.wlasne=Math.round(o.wynik*(1-o.zaDiax/o.poj));
+  // wzrost od 2 września — dopasowanie po nicku (dwóch Piotrów rozróżnia sojusz)
+  const p=POPRZ[o.nick]||POPRZ[o.nick+"|"+o.klub];
+  o.poprz=p?{pkt:p[0],wynik:p[1],ep:p[2]}:null;
+  o.przyW=p?o.wynik-p[1]:null;
+  o.przyWp=p?Math.round((o.wynik/p[1]-1)*100):null;
+  o.przyP=p?o.pkt-p[0]:null;
   return o;});
 const l=n=>n==null?"—":n.toLocaleString("pl-PL");
 const mediana=a=>{const s=[...a].sort((x,y)=>x-y);const m=s.length>>1;
@@ -491,19 +503,37 @@ function pasek(g){
 const proc=(v,m,opis)=>{const o=Math.round((v/m-1)*100);
   return `<td class="odch ${o>0?"plus":o<0?"minus":""}" title="${opis||""}">${o>0?"+":""}${o}%</td>`;};
 
-// gr: 0 = zawsze widoczna, 1 = produkcja, 2 = budowa miasta
+// gr: 0 = w każdym zestawie, 1 = produkcja, 2 = budowa miasta, 3 = wzrost; staly = nie do odznaczenia
 const KOLUMNY=[
-  {t:"Gracz",k:"nick",txt:1,gr:0},{t:"Sojusz",k:"klub",txt:1,gr:0},
-  {t:"Wynik dobowy",k:"wynik",gr:0},{t:"±",gr:0},{t:"Miasto",gr:0},
+  {t:"Gracz",k:"nick",txt:1,gr:0,staly:1},{t:"Sojusz",k:"klub",txt:1,gr:0},
+  {t:"Wynik dobowy",k:"wynik",gr:0},{t:"±",gr:0,opis:"± do środka epoki"},
+  {t:"Wzrost wyniku",k:"przyW",gr:3},{t:"Wzrost %",k:"przyWp",gr:3},{t:"Wzrost pkt",k:"przyP",gr:3},
+  {t:"Miasto",gr:0},
   {t:"Jedzenie / h",k:"jedz",gr:1},{t:"Zbiór na dobę",k:"doba",gr:1},
   {t:"Towary / h",k:"towar",gr:1},{t:"Towary w jedzeniu",k:"towDoba",gr:1},
   {t:"Limit palenia",k:"limTow",gr:1},
   {t:"Złoto / h",k:"zloto",gr:1},{t:"Złoto w jedzeniu",k:"zlDoba",gr:1},
   {t:"Farmy",k:"farmy",gr:2},{t:"Warsztaty",k:"wN",gr:2},{t:"Pracownicy",k:"wolni",gr:2},
   {t:"Kultura ×",k:"kult",gr:2},{t:"Puste",k:"puste",gr:2},{t:"Dokupione",k:"zakupy",gr:2},
-  {t:"Bez diamentów",k:"wlasne",gr:2}
+  {t:"Bez diamentów",k:"wlasne",gr:2},{t:"Dane z dnia",k:"snap",txt:1,gr:2}
 ];
-const WIDOKI=[{t:"Wszystko",gr:null},{t:"Produkcja",gr:1},{t:"Budowa miasta",gr:2}];
+const WIDOKI=[{t:"Wszystko",gr:null},{t:"Produkcja",gr:1},{t:"Budowa miasta",gr:2},{t:"Wzrost",gr:3}];
+// które kolumny widać — wspólne dla wszystkich tabel, zapamiętane w przeglądarce
+const KLUCZ_WIDOKU="furia-kolumny";
+let widoczne;
+try{ const z=JSON.parse(localStorage.getItem(KLUCZ_WIDOKU)); if(Array.isArray(z)) widoczne=new Set(z); }catch(e){}
+if(!widoczne) widoczne=new Set(KOLUMNY.map((c,i)=>i));
+KOLUMNY.forEach((c,i)=>{ if(c.staly) widoczne.add(i); });
+const tabele=[];
+function zastosujWidok(){
+  tabele.forEach(t=>t.querySelectorAll("tr").forEach(tr=>
+    [...tr.children].forEach((kom,i)=>{ kom.hidden=!widoczne.has(i); })));
+  document.querySelectorAll("#wybor input").forEach(inp=>{ inp.checked=widoczne.has(+inp.value); });
+  try{ localStorage.setItem(KLUCZ_WIDOKU, JSON.stringify([...widoczne])); }catch(e){}
+}
+const wzrostTd=(v,fmt,tytul)=>v==null
+  ? `<td class="liczba szary" title="${tytul}">—</td>`
+  : `<td class="liczba ${v>0?"wzrost-plus":v<0?"wzrost-minus":"szary"}" title="${tytul}">${v>0?"+":""}${fmt(v)}</td>`;
 const mln=v=>(v/1e6).toFixed(2).replace(".",",");
 // ile kosztuje kolejna ekspansja premium — z różnicy w tabeli cen
 function nastepna(ile){
@@ -522,15 +552,20 @@ PORZADEK.forEach(ep=>{
   const maxD=Math.max(...dane.map(g=>g.doba)), maxTD=Math.max(...dane.map(g=>g.towDoba)),
         maxW=Math.max(...dane.map(g=>g.wynik)), maxK=Math.max(...dane.map(g=>g.kult)),
         maxJ=Math.max(...dane.map(g=>g.jedz)), maxWl=Math.max(...dane.map(g=>g.wlasne));
-  const stan={k:"wynik", kier:-1, gr:null};
+  const stan={k:"wynik", kier:-1};
 
   const wiersz=g=>{
     const norma=g.ep==="EG"?6:9, dia=CENA[g.zakupy];
     return `<tr>
-      <td class="nick">${g.nick}</td>
+      <td class="nick">${g.nick}${g.poprz&&g.poprz.ep!==g.ep?` <span class="awans" title="2 września: ${NAZWY[g.poprz.ep]}">↑</span>`:""}</td>
       <td class="klub">${g.klub}</td>
       <td class="liczba slupek s-wynik" title="jedzenie ${mln(g.doba)} mln&#10;+ towary ${mln(g.towDoba)} mln&#10;+ złoto ${mln(g.zlDoba)} mln&#10;= ${mln(g.wynik)} mln na dobę"><i style="width:${(g.wynik/maxW*100).toFixed(1)}%;background:var(--wynik-tlo)"></i><span class="w">${mln(g.wynik)} mln</span></td>
       ${proc(g.wynik,g.medW,"środek epoki "+mln(g.medW)+" mln")}
+      ${wzrostTd(g.przyW, v=>mln(v)+" mln", g.poprz
+        ? `2 września: ${mln(g.poprz.wynik)} mln na dobę (${NAZWY[g.poprz.ep]})&#10;dziś: ${mln(g.wynik)} mln na dobę (${NAZWY[g.ep]})${g.poprz.ep!==g.ep?"&#10;w tym czasie awans epoki — zmienił się kurs towaru":""}`
+        : "nie było go w Furii 2 września — brak punktu odniesienia")}
+      ${wzrostTd(g.przyWp, v=>v+"%", g.poprz?`${mln(g.poprz.wynik)} → ${mln(g.wynik)} mln`:"brak danych z 2 września")}
+      ${wzrostTd(g.przyP, l, g.poprz?`2 września: ${l(g.poprz.pkt)} pkt&#10;dziś: ${l(g.pkt)} pkt`:"brak danych z 2 września")}
       <td class="mapa-td">${pasek(g)}</td>
       <td class="liczba slupek s-jedz" title="tyle pokazuje gra — zakłada odbieranie non stop&#10;realnie zbierasz ${mln(g.doba)} mln na dobę, nie ${mln(g.jedz*24)} mln"><i style="width:${(g.jedz/maxJ*100).toFixed(1)}%;background:var(--kult-tlo)"></i><span class="szary">${l(g.jedz)}</span></td>
       <td class="liczba slupek s-jedz" title="${l(g.jedz)}/h × ${g.odb.toFixed(4).replace(".",",")} × 24 h = ${l(g.doba)}&#10;mnożnik ${g.odb.toFixed(2).replace(".",",")} bierze się z farm: wiejskie odbiera się 18 h na dobę, domowe 22,5 h&#10;czyli realnie ${Math.round(g.odb*24)} h zbierania"><i style="width:${(g.doba/maxD*100).toFixed(1)}%;background:var(--jedz-tlo)"></i><span class="j">${mln(g.doba)} mln</span></td>
@@ -552,6 +587,7 @@ PORZADEK.forEach(ep=>{
         `razem ${l(g.zaDiax)} z ${l(g.poj)} pól, czyli ${g.udzial}% miasta`,
         `${mln(g.wynik)} mln × ${(1-g.zaDiax/g.poj).toFixed(2).replace(".",",")} = ${mln(g.wlasne)} mln`
       ].filter(Boolean).join("&#10;"):"nic ponad darmowy próg — cały wynik z gry"}"><i style="width:${(g.wlasne/maxWl*100).toFixed(1)}%;background:var(--kult-tlo)"></i><span class="${g.udzial>=25?"d":"szary"}">${mln(g.wlasne)} mln</span></td>
+      <td class="liczba szary" title="kiedy gracz ostatnio wgrał miasto na forgeofgames.com">${g.snap.slice(8,10)}.${g.snap.slice(5,7)}</td>
     </tr>`;
   };
 
@@ -559,9 +595,7 @@ PORZADEK.forEach(ep=>{
   blok.className="epoka";
   blok.innerHTML=`<div class="epoka-glowa"><h3>${NAZWY[ep]}</h3>
       <em>${dane.length} graczy · środek epoki ${mln(dane[0].medW)} mln na dobę · 1 towar = ${KURS[ep]} jedzenia</em></div>
-    <div class="widoki">${WIDOKI.map((w,i)=>
-      `<button data-gr="${w.gr===null?"":w.gr}" aria-pressed="${i===0}">${w.t}</button>`).join("")}</div>
-    <div class="przewin"><table><thead><tr>${KOLUMNY.map(c=>
+    <div class="przewin" style="margin-top:8px"><table><thead><tr>${KOLUMNY.map(c=>
       c.k?`<th data-k="${c.k}" tabindex="0" title="Kliknij, żeby posortować">${c.t}</th>`:`<th>${c.t}</th>`
     ).join("")}</tr></thead><tbody></tbody></table></div>`;
 
@@ -570,6 +604,7 @@ PORZADEK.forEach(ep=>{
   function rysuj(){
     const posort=[...dane].sort((a,b)=>{
       const x=a[stan.k], y=b[stan.k];
+      if(x==null||y==null) return (x==null)-(y==null);  // brak danych zawsze na dół
       if(typeof x==="string") return stan.kier*x.localeCompare(y,"pl");
       return stan.kier*(x-y);
     });
@@ -581,12 +616,6 @@ PORZADEK.forEach(ep=>{
     });
     zastosujWidok();
   }
-  function zastosujWidok(){
-    const ukryte=KOLUMNY.map((c,i)=>(stan.gr!==null && c.gr!==0 && c.gr!==stan.gr)?i:-1).filter(i=>i>=0);
-    blok.querySelectorAll("tr").forEach(tr=>{
-      [...tr.children].forEach((kom,i)=>{ kom.hidden=ukryte.includes(i); });
-    });
-  }
   function przelacz(th){
     const k=th.dataset.k;
     if(stan.k===k) stan.kier*=-1;
@@ -597,16 +626,29 @@ PORZADEK.forEach(ep=>{
     th.addEventListener("click",()=>przelacz(th));
     th.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){e.preventDefault(); przelacz(th);} });
   });
-  const paskiWidoku=blok.querySelector(".widoki");
-  paskiWidoku.addEventListener("click",e=>{
-    const b=e.target.closest("button"); if(!b) return;
-    stan.gr = b.dataset.gr==="" ? null : +b.dataset.gr;
-    [...paskiWidoku.children].forEach(x=>x.setAttribute("aria-pressed", x===b));
-    zastosujWidok();
-  });
+  tabele.push(blok);
   rysuj();
   kosz.appendChild(blok);
 });
+
+// pasek u góry: gotowe zestawy + checkbox przy każdej kolumnie
+const wybor=document.getElementById("wybor");
+wybor.innerHTML=`<div class="widoki">${WIDOKI.map(w=>
+    `<button data-gr="${w.gr===null?"":w.gr}">${w.t}</button>`).join("")}</div>
+  <div class="pola">${KOLUMNY.map((c,i)=>c.staly?"":
+    `<label><input type="checkbox" value="${i}">${c.opis||c.t}</label>`).join("")}</div>`;
+wybor.querySelector(".widoki").addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  const gr=b.dataset.gr===""?null:+b.dataset.gr;
+  widoczne=new Set(KOLUMNY.map((c,i)=>(gr===null||c.gr===0||c.gr===gr||c.staly)?i:-1).filter(i=>i>=0));
+  zastosujWidok();
+});
+wybor.addEventListener("change",e=>{
+  const i=+e.target.value;
+  if(e.target.checked) widoczne.add(i); else widoczne.delete(i);
+  zastosujWidok();
+});
+zastosujWidok();
 
 const SOJUSZE=["Furia","FURIA 2","FURIA 3","Furia 4","Furia 5"];
 const NAJWIEKSZA=Math.max(...lu.map(g=>g.puste));
@@ -642,6 +684,11 @@ document.getElementById("alarm").innerHTML = braki.length
     </tr>`).join("")}</tbody></table>`
   : `<p class="pusto">Nikomu nie brakuje pracowników.</p>`;
 
+document.getElementById("m-graczy").textContent=lu.length;
+const wzrosty=lu.filter(g=>g.przyWp!=null).map(g=>g.przyWp);
+const typowy=mediana(wzrosty);
+document.getElementById("m-wzrost").textContent=(typowy>0?"+":"")+typowy+"%";
+document.getElementById("m-wzrost").title=`środkowy gracz z ${wzrosty.length} obecnych w obu zestawieniach`;
 document.getElementById("m-zero").textContent=lu.filter(g=>g.puste===0).length;
 document.getElementById("m-dziury").textContent=lu.filter(g=>g.puste>50).length;
 document.getElementById("m-strata").textContent=l(lu.reduce((s,g)=>s+g.puste,0));
