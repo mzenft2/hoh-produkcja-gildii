@@ -3,7 +3,8 @@
 // KROK 1 — zbiera miasto z API i panel „Wyświetl statystyki miasta” każdego członka Furii 1–5 do window.__W
 window.__W={}; window.__LOG=[]; window.__DONE=false;
 const SOJ={18118:"Furia",216:"FURIA 2",1085:"FURIA 3",5294:"Furia 4",40965:"Furia 5"};
-const sl=ms=>new Promise(r=>setTimeout(r,ms));
+// pauza na MessageChannel, nie setTimeout — w schowanej karcie timery dławią pętlę do kilku graczy na minutę (2.12.2026)
+const sl=ms=>new Promise(r=>{const end=Date.now()+ms; const ch=new MessageChannel(); ch.port1.onmessage=()=>{Date.now()>=end?(ch.port1.close(),r()):ch.port2.postMessage(0)}; ch.port2.postMessage(0);});
 const num=s=>+String(s).replace(/[\s ]/g,'').replace(',','.');
 async function waitFor(fn,t=15000){const s=Date.now();while(Date.now()-s<t){const v=fn();if(v)return v;await sl(250);}return null;}
 function parse(){
@@ -43,7 +44,7 @@ function parse(){
 
 // KROK 2 — z window.__W robi wiersze tablicy D (kolejność pól jak P w furia.html) oraz ODB, PRAC, PREM
 const NIE=new Set(["icon_coins.png","icon_food.png","icon_embers.png","icon_hero_xp.png","icon_mastery_points.png"]);
-const KOD={LateGothicEra:"LG",EarlyGothicEra:"EG",HighMiddleAges:"HMA",KingdomOfSicily:"KoS",IberianEra:"IE",FeudalAge:"FA",AgeOfTheFranks:"AoF",ByzantineEra:"BE",RomanEmpire:"RE"};
+const KOD={LateGothicEra:"LG",EarlyGothicEra:"EG",HighMiddleAges:"HMA",KingdomOfSicily:"KoS",IberianEra:"IE",FeudalAge:"FA",AgeOfTheFranks:"AoF",ByzantineEra:"BE",RomanEmpire:"RE",EarlyRome:"ER",ClassicGreece:"CG",MinoanEra:"ME",BronzeAge:"BA"};
 const ORD=["BronzeAge","MinoanEra","ClassicGreece","EarlyRome","RomanEmpire","ByzantineEra","AgeOfTheFranks","FeudalAge","IberianEra","KingdomOfSicily","HighMiddleAges","EarlyGothicEra","LateGothicEra"];
 const RATE={Rural:[11300,18],Domestic:[13000,22.5],Premium:[20000,22.5]};
 const KL=["Furia","FURIA 2","FURIA 3","Furia 4","Furia 5"];
